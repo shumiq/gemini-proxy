@@ -17,6 +17,8 @@ There is no `vercel.json`; Vercel auto-detects `api/index.ts` as the `/api` func
 
 - `GEMINI_API_KEY` (required): comma-separated Gemini keys, a random one is picked per proxied request. Missing → 500 JSON error.
 - `PROXY_API_KEY` (optional): if set, clients must send `x-proxy-api-key`, `x-api-key`, or `Authorization: Bearer <key>`; header stripped before forwarding.
+- `GLOBAL_CONFIG` (optional): Vercel Global Config connection string (auto-set when a Global Config is linked to the project). Enables cross-instance rate-limit cooldowns.
+- `GLOBAL_CONFIG_TOKEN` (optional): Vercel API token used to write cooldowns via `PATCH /v1/global-config/{id}/items`. Without it, cooldowns stay instance-local.
 
 ## Behavior
 
@@ -26,7 +28,7 @@ There is no `vercel.json`; Vercel auto-detects `api/index.ts` as the `/api` func
   - strips `host`, `x-proxy-api-key`, `x-api-key`, `authorization` headers upstream
   - sets the `key` query param (or `x-goog-api-key` header) to a randomly chosen key
   - non-JSON/error responses stream through
-- A 429 from Gemini is retried with the remaining keys (each key at most once per request); if all keys are rate limited, the last 429 goes to the client.
+- Rate-limit cooldowns: a 429 benches that key for 1 hour (stored in Global Config item `gemini_rate_limited_keys` as `{ apiKey: expiryMs }`; the map is read at most once/min per edge instance, pruned on read, and the whole map is upserted on each 429 — last write wins across instances). Keys still cooling down are skipped when picking; if every key is cooling down the proxy returns 429 without calling Gemini.
 
 ## Deploy
 
@@ -42,5 +44,5 @@ There is no `vercel.json`; Vercel auto-detects `api/index.ts` as the `/api` func
 
 ## Tests
 
-- `bun test` — runs `api/index.test.ts` (12 unit tests, all offline; `fetch` is mocked).
+- `bun test` — runs `api/index.test.ts`, `api/cooldown.test.ts` and `api/cooldown-expiry.test.ts` (15 unit tests, all offline; `fetch` is mocked and `@vercel/global-config` is `mock.module`d). `bun test` shares module state across files, so the cooldown tests call the test-only `__resetCooldowns()` export in `beforeEach`.
 - `bun test --coverage` — runs with coverage; `api/index.ts` is at 100% lines/functions.

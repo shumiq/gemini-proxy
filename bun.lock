@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "gemini-proxy",
+      "dependencies": {
+        "@vercel/global-config": "^1.5.1",
+      },
       "devDependencies": {
         "@types/bun": "latest",
         "husky": "^9.1.7",
@@ -367,6 +370,10 @@
     "@vercel/gatsby-plugin-vercel-analytics": ["@vercel/gatsby-plugin-vercel-analytics@1.0.12", "", { "dependencies": { "web-vitals": "0.2.4" } }, "sha512-Ejlhwxr7EBYJxtwYnlh6Vm6A2dPsUSPxMdYrfv0koZkgAzVwo7cG4aDQiy7iASMaGzwuI/PAnwlY2sJBF5b4OA=="],
 
     "@vercel/gatsby-plugin-vercel-builder": ["@vercel/gatsby-plugin-vercel-builder@2.2.85", "", { "dependencies": { "@sinclair/typebox": "0.25.24", "@vercel/build-utils": "15.3.0", "esbuild": "0.27.0", "etag": "1.8.1", "fs-extra": "11.1.0" } }, "sha512-tG5JoodFX3eoUi3k88QcFa7lZNwMuTKPyKbtRd/HWqZ+L4ADkBu6YTrTbzeZv286+TMBooJcCdda6VMubmp8ww=="],
+
+    "@vercel/global-config": ["@vercel/global-config@1.5.1", "", { "dependencies": { "@vercel/global-config-fs": "0.1.0" }, "peerDependencies": { "@opentelemetry/api": "^1.7.0", "next": ">=1" }, "optionalPeers": ["@opentelemetry/api", "next"] }, "sha512-PUJaoyMGuSLdKnBgYIqeH1i6U3G+5noLvvJLqI8IPP5+P0b2Q5EcBBraFRh6ctNY/yTpb40klyLYyE3X0OPmKQ=="],
+
+    "@vercel/global-config-fs": ["@vercel/global-config-fs@0.1.0", "", {}, "sha512-xxMUwf96H/qKTA4Az+uh3xlVWkwnN3z400P5gex0uUsU8pe99njopYVyKVoUTfu8gN9xbHqaigWaIBr1+lufMg=="],
 
     "@vercel/go": ["@vercel/go@28.0.1", "", { "peerDependencies": { "@vercel/build-utils": "15.3.0" } }, "sha512-eo1IcJPFrGAMGMj2jTlFhyqZGk0Q++usW2p8lRVBCrBT6spYLVUHtuyxwUitK0H424zPQqlfVyLv5Q63hjHy6Q=="],
 

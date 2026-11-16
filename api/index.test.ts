@@ -99,7 +99,8 @@ describe("handleRequest", () => {
   });
 
   it("retries on 429 and returns last 429 when all keys exhausted", async () => {
-    setEnv({ GEMINI_API_KEY: "key1,key2,key3" });
+    // unique key names: a 429 benches a key in module memory for an hour
+    setEnv({ GEMINI_API_KEY: "rl1,rl2,rl3" });
     let calls = 0;
     mockFetch(() => {
       calls += 1;
