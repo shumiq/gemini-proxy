@@ -179,6 +179,28 @@ describe("handleRequest", () => {
     expect(capturedPath).toBe("/v1beta/foo/bar");
   });
 
+  it("strips upstream content-encoding/length so the body is not truncated", async () => {
+    setEnv({ GEMINI_API_KEY: "key1" });
+    const json = JSON.stringify({ models: [{ name: "models/gemini-pro" }] });
+    mockFetch(
+      () =>
+        new Response(json, {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json; charset=UTF-8",
+            "Content-Encoding": "gzip",
+            "Content-Length": "10",
+          },
+        }),
+    );
+
+    const res = await handleRequest(new Request("http://localhost/v1beta/models?pageSize=100"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-encoding")).toBeNull();
+    expect(res.headers.get("content-length")).toBeNull();
+    expect(await res.text()).toBe(json);
+  });
+
   it("GET, POST, PUT, DELETE delegate to handleRequest", async () => {
     setEnv({ GEMINI_API_KEY: "key1" });
     for (const fn of [GET, POST, PUT, DELETE] as const) {

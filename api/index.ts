@@ -67,6 +67,16 @@ function getHeader(req: Request, name: string): string | null {
   return req.headers.get(name);
 }
 
+// fetch() already decompresses the body, so upstream's content-encoding/length
+// describe bytes we no longer have. Drop them and let the platform re-frame.
+function proxyHeaders(response: Response): Headers {
+  const headers = new Headers(response.headers);
+  headers.delete("content-encoding");
+  headers.delete("content-length");
+  headers.delete("transfer-encoding");
+  return headers;
+}
+
 export async function handleRequest(req: Request): Promise<Response> {
   const envKeys = process.env.GEMINI_API_KEY || "";
   const GEMINI_KEYS = envKeys
@@ -173,7 +183,7 @@ export async function handleRequest(req: Request): Promise<Response> {
         return new Response(response.body, {
           status: response.status,
           statusText: response.statusText,
-          headers: response.headers,
+          headers: proxyHeaders(response),
         });
       }
 
@@ -183,7 +193,7 @@ export async function handleRequest(req: Request): Promise<Response> {
         return new Response(response.body, {
           status: response.status,
           statusText: response.statusText,
-          headers: response.headers,
+          headers: proxyHeaders(response),
         });
       }
       await response.body?.cancel();
